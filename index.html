@@ -1,0 +1,57 @@
+<html>
+<head>
+<title>Human Robot Collaboration Simulation 2025</title>
+<link href="/hrc_simulation_2025/mystyle.css" type="text/css" rel="stylesheet">
+  <script type="module" crossorigin src="/hrc_simulation_2025/assets/index-BdhpZ4Me.js"></script>
+  <link rel="stylesheet" crossorigin href="/hrc_simulation_2025/assets/index-ZPquBL1U.css">
+</head>
+<body>
+<main>
+<h1>HRC Simulation 2025</h1>
+<h2>About</h2>
+<p>This is an interactive version of my Thesis on Human Robot Collaboration.</p>
+<p>The thesis covers a simulated scenario where a human and robot collaborate to assemble an object. They need to combine several components to build the object. In this simulation, the human and robot move components towards the top of the simulation.</p>
+<p>In this simulation, the robot supports the human by grabbing the components closest to itself. This lets the human handle nearby components and save energy.</p>
+<p>Energy expended is 0.5*v^2.</p>
+<h2>Settings</h2>
+<label for="human_speed">Human Speed <b id="human_speed_value"></b></label>
+<input id="human_speed" type="range" min="5" max="20" value="10">
+
+<label for="robot_speed">Robot Speed <b id="robot_speed_value"></b></label>
+<input id="robot_speed" type="range" min="5" max="20" value="5">
+
+<label for="total_components">Total Components <b id="total_components_value"></b></label>
+<input id="total_components" type="range" min="1" max="16" value="8">
+
+<button id="reset_button">Reset</button>
+<h2>Simulation</h2>
+<table>
+<tbody>
+<tr>
+<td>
+<div class="card">
+<div class="card-header">Human Summary</div>
+<div class="card-body" id="human_summary"></div>
+</div>
+</td>
+<td>
+<div class="card">
+<div class="card-header">Robot Summary</div>
+<div class="card-body" id="robot_summary"></div>
+</div>
+</td>
+<td>
+<div class="card">
+<div class="card-header">Overall Summary</div>
+<div class="card-body" id="overall_summary"></div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<canvas id="mycanvas" width="500" height="500"></canvas>
+<h2>Works Cited</h2>
+<p>Images are from <a href="https://www.iconsdb.com">https://www.iconsdb.com</a>></p>
+</main>
+</body>
+</html>
