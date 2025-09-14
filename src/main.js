@@ -123,6 +123,11 @@ class MovingEntity extends Entity
         p=document.createElement("p");
         summary_div.appendChild(p);
         p.classList.add("display_3");
+        p.innerHTML=`Speed: ${this.v}`;
+
+        p=document.createElement("p");
+        summary_div.appendChild(p);
+        p.classList.add("display_3");
         p.innerHTML=`Energy Used: ${this.energy_used}`;
     }
 }
@@ -255,7 +260,7 @@ function draw()
     clear();
 
     frame_number+=1;
-    time+=frames_per_second;
+    time+=(frames_per_second/1000);
     if(frame_number>1000)
     {
         frame_number=0;
@@ -303,14 +308,14 @@ export function setup()
         const y=Math.floor(Math.random()*(c.height-2*Component.size))+1*Component.size;
         components.push(new Component(x,y,i));
 
-        let end_x=i%8;
-        let end_y=Math.floor(i/8);
-        end_locations.push({x:end_x*c.width/total_components,y:Component.size*end_y});
+        let end_x=i%components_per_row;
+        let end_y=Math.floor(i/components_per_row);
+        end_locations.push({x:end_x*c.width/components_per_row,y:Component.size*end_y});
     }
 
     arms=[];
-    arms.push(new Human(c.width-Human.size,c.height/2,human_speed,"human_summary"));
     arms.push(new Robot(Robot.size,c.height/2,robot_speed,"robot_summary"));
+    arms.push(new Human(c.width-Human.size,c.height/2,human_speed,"human_summary"));
 
     clearInterval(draw_interval);
     draw_interval=setInterval(draw,1000/frames_per_second);
@@ -325,6 +330,7 @@ let c=document.getElementById("mycanvas");
 let ctx=c.getContext("2d");
 let frame_number=0;
 let total_components=8;
+let components_per_row=8;
 
 let overall_summary_div=document.getElementById("overall_summary");
 
