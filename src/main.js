@@ -1,3 +1,5 @@
+import "../public/mystyle.scss";
+
 class Entity
 {
     constructor(x,y)
@@ -8,7 +10,7 @@ class Entity
 }
 class MovingEntity extends Entity
 {
-    constructor(x,y,v)
+    constructor(x,y,v,summary_div_id)
     {
         super(x,y);
         this.v=v;
@@ -16,6 +18,7 @@ class MovingEntity extends Entity
         this.holding_component=false;
         this.energy_used=0;
         this.distance_traveled=0;
+        this.summary_div_id=summary_div_id;
     }
     reset()
     {
@@ -24,11 +27,60 @@ class MovingEntity extends Entity
         this.energy_used=0;
         this.distance_traveled=0;
     }
+    check_for_next_component()
+    {
+        let all_components_added=true;
+        for(let component of components)
+        {
+            if(!component.added)
+            {
+                all_components_added=false;
+                break;
+            }
+        }
+
+        if(all_components_added)
+        {
+            clearInterval(draw_interval);
+        }
+        else
+        {
+            this.find_target_component();
+        }
+    }
     move()
     {
         if(this.holding_component)
         {
-            
+            //Move towards end location
+
+            const angle=Math.atan2(end_locations[this.target_component].y-this.y,end_locations[this.target_component].x-this.x);
+            this.x+=this.v*Math.cos(angle);
+            this.y+=this.v*Math.sin(angle);
+            components[this.target_component].x+=this.v*Math.cos(angle);
+            components[this.target_component].y+=this.v*Math.sin(angle);
+
+            const distance=Math.sqrt(Math.pow((end_locations[this.target_component].x-this.x),2)+Math.pow((end_locations[this.target_component].y-this.y),2));
+
+            if(distance<this.v)
+            {
+                this.x=end_locations[this.target_component].x;
+                this.y=end_locations[this.target_component].y;
+                components[this.target_component].x=end_locations[this.target_component].x;
+                components[this.target_component].y=end_locations[this.target_component].y;
+
+                this.energy_used+=this.v*this.v;
+                this.distance_traveled+=distance;
+
+                this.holding_component=false;
+                components[this.target_component].added=true;
+                this.check_for_next_component();
+            }
+            else
+            {
+                this.distance_traveled+=this.v;
+                this.energy_used+=this.v*this.v;
+            }
         }
         else
         {
@@ -42,11 +94,13 @@ class MovingEntity extends Entity
 
                 if(distance<this.v)
                 {
+                    this.x=components[this.target_component].x;
+                    this.y=components[this.target_component].y;
+
                     this.energy_used+=this.v*this.v;
                     this.distance_traveled+=distance;
 
-                    components[this.target_component].added=true;
-                    this.find_target_component();
+                    this.holding_component=true;
                 }
                 else
                 {
@@ -56,22 +110,36 @@ class MovingEntity extends Entity
             }
         }
     }
+    summarize()
+    {
+        let summary_div=document.getElementById(this.summary_div_id);
+        summary_div.innerHTML="";
+        
+        let p=document.createElement("p");
+        summary_div.appendChild(p);
+        p.classList.add("display_3");
+        p.innerHTML=`Distance Traveled: ${Math.floor(this.distance_traveled)}`;
+
+        p=document.createElement("p");
+        summary_div.appendChild(p);
+        p.classList.add("display_3");
+        p.innerHTML=`Energy Used: ${this.energy_used}`;
+    }
 }
 class Human extends MovingEntity
 {
-    static size=20;
-    constructor(x,y,v)
+    static size=48;
+    constructor(x,y,v,summary_div_id)
     {
-        super(x,y,v);
+        super(x,y,v,summary_div_id);
+        this.img=new Image();
+        this.img.src="../whole-hand-48.png";
+
         this.find_target_component();
     }
     draw()
     {
-        ctx.fillStyle="#bea06d";
-        ctx.beginPath();
-        ctx.arc(this.x,this.y,Human.size,0,2*Math.PI);
-        ctx.fill();
-        ctx.closePath();
+        ctx.drawImage(this.img,this.x,this.y);
     }
     
     //Human and Robot Priorities are Different
@@ -96,19 +164,18 @@ class Human extends MovingEntity
 }
 class Robot extends MovingEntity
 {
-    static size=20;
-    constructor(x,y,v)
+    static size=48;
+    constructor(x,y,v,summary_div_id)
     {
-        super(x,y,v);
+        super(x,y,v,summary_div_id);
+        this.img=new Image();
+        this.img.src="../robot-48.png";
+
         this.find_target_component();
     }
     draw()
     {
-        ctx.fillStyle="#71707aff";
-        ctx.beginPath();
-        ctx.arc(this.x,this.y,Robot.size,0,2*Math.PI);
-        ctx.fill();
-        ctx.closePath();
+        ctx.drawImage(this.img,this.x,this.y);
     }
 
     //Human and Robot Priorities are Different
@@ -133,31 +200,34 @@ class Robot extends MovingEntity
 }
 class Component extends Entity
 {
-    static size=20;
+    static size=48;
     
     constructor(x,y,index,weight=-1)
     {
         super(x,y);
+        this.img=new Image();
+        this.img.src="../gear-2-48.png";
+
+        this.added_img=new Image();
+        this.added_img.src="../gear-2-48-blue.png";
+
         this.index=index;
         this.weight=weight;
 
         this.added=false;
         this.targeted=false;
+        
     }
     draw()
     {
         if(this.added)
         {
-            ctx.fillStyle="#4d54b6ff";
+            ctx.drawImage(this.added_img,this.x,this.y);
         }
         else
         {
-            ctx.fillStyle="#191c48ff";
+            ctx.drawImage(this.img,this.x,this.y);
         }
-        ctx.beginPath();
-        ctx.arc(this.x,this.y,Component.size,0,2*Math.PI);
-        ctx.fill();
-        ctx.closePath();
     }
 }
 function clear()
@@ -165,15 +235,43 @@ function clear()
     ctx.fillStyle="#77d099ff";
     ctx.fillRect(0,0,c.width,c.height);
 }
+function round(number,places)
+{
+    number*=Math.pow(10,places);
+    number=Math.round(number);
+    number/=Math.pow(10,places);
+    return number;
+}
+function overall_summarize()
+{
+    overall_summary_div.innerHTML="";
+
+    let p=document.createElement("p");
+    overall_summary_div.appendChild(p);
+    p.innerHTML=`Time Passed: ${round(time,2)} s`;
+}
 function draw()
 {
     clear();
+
+    frame_number+=1;
+    time+=frames_per_second;
+    if(frame_number>1000)
+    {
+        frame_number=0;
+    }
 
     //Move arms
     for(let arm of arms)
     {
         arm.move();
+        if(frame_number%10==1)
+        {
+            arm.summarize();
+        }
     }
+    //Summarize other information
+    overall_summarize();
 
     //Draw arms and components
     for(let component of components)
@@ -185,25 +283,50 @@ function draw()
         arm.draw();
     }
 }
-function setup()
+export function setup()
 {
+    console.log("Set up");
+    frame_number=0;
+    time=0;
+    const human_speed=parseInt(document.getElementById("human_speed").value);
+    const robot_speed=parseInt(document.getElementById("robot_speed").value);
+    total_components=parseInt(document.getElementById("total_components").value);
+
+    document.getElementById("human_speed_value").innerHTML=human_speed;
+    document.getElementById("robot_speed_value").innerHTML=robot_speed;
+    document.getElementById("total_components_value").innerHTML=total_components;
+
     components=[];
-    for(let i=0;i<8;i++)
+    for(let i=0;i<total_components;i++)
     {
-        const x=Math.floor(Math.random()*c.width-Component.size)+2*Component.size;
-        const y=Math.floor(Math.random()*c.height-Component.size)+2*Component.size;
+        const x=Math.floor(Math.random()*(c.width-2*Component.size))+1*Component.size;
+        const y=Math.floor(Math.random()*(c.height-2*Component.size))+1*Component.size;
         components.push(new Component(x,y,i));
+
+        let end_x=i%8;
+        let end_y=Math.floor(i/8);
+        end_locations.push({x:end_x*c.width/total_components,y:Component.size*end_y});
     }
 
     arms=[];
-    arms.push(new Human(c.width-Human.size,c.height/2,10));
-    arms.push(new Robot(Robot.size,c.height/2,5));
+    arms.push(new Human(c.width-Human.size,c.height/2,human_speed,"human_summary"));
+    arms.push(new Robot(Robot.size,c.height/2,robot_speed,"robot_summary"));
+
+    clearInterval(draw_interval);
+    draw_interval=setInterval(draw,1000/frames_per_second);
 }
 
+let time=0;
+let frames_per_second=30;
 let arms=[];
 let components=[];
+let end_locations=[];
 let c=document.getElementById("mycanvas");
 let ctx=c.getContext("2d");
+let frame_number=0;
+let total_components=8;
 
+let overall_summary_div=document.getElementById("overall_summary");
+
+let draw_interval=null;
 setup();
-setInterval(draw,33);

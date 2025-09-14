@@ -5,3 +5,9 @@ $prefix: "mo-";
 
 // Then import Bootstrap
 @import "../node_modules/bootstrap/scss/bootstrap";
+
+.card
+{
+    margin-bottom: 15px;
+    max-width: 500px;
+}
