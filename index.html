@@ -2,26 +2,65 @@
 <head>
 <title>Human Robot Collaboration Simulation 2025</title>
 <link href="/hrc_simulation_2025/mystyle.css" type="text/css" rel="stylesheet">
-  <script type="module" crossorigin src="/hrc_simulation_2025/assets/index-BdhpZ4Me.js"></script>
+  <script type="module" crossorigin src="/hrc_simulation_2025/assets/index-l-cZSYEt.js"></script>
   <link rel="stylesheet" crossorigin href="/hrc_simulation_2025/assets/index-ZPquBL1U.css">
 </head>
 <body>
 <main>
-<h1>HRC Simulation 2025</h1>
+<h1>Human Robot Collaboration Simulation 2025</h1>
+<h2>My Thesis and Other Published Articles</h2>
+<ul>
+<li><a href="https://www.researchgate.net/publication/359492378_Human-Robot_Collaboration_With_Commonsense_Reasoning_in_Smart_Manufacturing_Contexts">
+    ResearchGate 2022: Human Robot Collaboration with Commonsense Reasoning in Smart Manufacturing Contexts
+</a></li>
+<li><a href="https://dl.acm.org/doi/abs/10.1145/3583849.3583853">
+    ACM Digital Library 2023: Web Perspectives in Robotics Applications: Commonsense Knowledge, Autonomous Vehicles and Human-Robot Collaboration
+</a></li>
+</ul>
 <h2>About</h2>
 <p>This is an interactive version of my Thesis on Human Robot Collaboration.</p>
 <p>The thesis covers a simulated scenario where a human and robot collaborate to assemble an object. They need to combine several components to build the object. In this simulation, the human and robot move components towards the top of the simulation.</p>
 <p>In this simulation, the robot supports the human by grabbing the components closest to itself. This lets the human handle nearby components and save energy.</p>
 <p>Energy expended is 0.5*v^2.</p>
 <h2>Settings</h2>
+<table>
+<tbody>
+<tr>
+<td>
+<div class="card">
+<div class="card-header">Human Settings</div>
+<div class="card-body" id="human_settings"></div>
 <label for="human_speed">Human Speed <b id="human_speed_value"></b></label>
 <input id="human_speed" type="range" min="5" max="20" value="10">
-
+<label for="human_distance_priority">Robot Distance Priority <b id="human_distance_priority_value"></b></label>
+<input id="human_distance_priority" type="range" min="-10" max="10" value="0">
+<label for="human_weight_priority">Robot Weight Priority <b id="human_weight_priority_value"></b></label>
+<input id="human_weight_priority" type="range" min="-10" max="10" value="0">
+</div>
+</td>
+<td>
+<div class="card">
+<div class="card-header">Robot Settings</div>
+<div class="card-body" id="robot_settings"></div>
 <label for="robot_speed">Robot Speed <b id="robot_speed_value"></b></label>
 <input id="robot_speed" type="range" min="5" max="20" value="5">
-
+<label for="robot_distance_priority">Robot Distance Priority <b id="robot_distance_priority_value"></b></label>
+<input id="robot_distance_priority" type="range" min="-10" max="10" value="0">
+<label for="robot_weight_priority">Robot Weight Priority <b id="robot_weight_priority_value"></b></label>
+<input id="robot_weight_priority" type="range" min="-10" max="10" value="0">
+</div>
+</td>
+<td>
+<div class="card">
+<div class="card-header">Other Settings</div>
+<div class="card-body" id="other_settings"></div>
 <label for="total_components">Total Components <b id="total_components_value"></b></label>
 <input id="total_components" type="range" min="1" max="16" value="8">
+</div>
+</td>
+</tr>
+</tbody>
+</table>
 
 <button id="reset_button">Reset</button>
 <h2>Simulation</h2>

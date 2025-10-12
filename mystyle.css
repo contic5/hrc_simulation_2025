@@ -9,3 +9,11 @@ main
     background-color: white;
     padding: 10px;
 }
+td
+{
+    vertical-align: top;
+}
+.card
+{
+    padding: 10px;
+}
